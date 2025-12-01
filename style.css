@@ -1,0 +1,472 @@
+/* 画面切り替え */
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+/* 全体 */
+body {
+    font-family: "Hiragino Sans", sans-serif;
+    background: linear-gradient(135deg, #9be2ff, #b19cff);
+    min-height: 100vh;
+    padding: 20px;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+h1,
+h2 {
+    margin-bottom: 15px;
+}
+
+/* カードUI（アプリ風） */
+.card {
+    background: #ffffff;
+    padding: 25px;
+    margin: 0 auto;
+    margin-top: 30px;
+    width: 90%;
+    max-width: 420px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ボタン共通 */
+button {
+    padding: 12px 20px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 20px;
+
+    /* 立体ボタン効果 */
+    position: relative;
+    top: 0;
+    transition: top 0.1s ease, box-shadow 0.1s ease, transform 0.2s ease;
+}
+
+button:hover {
+    transform: scale(1.07);
+    box-shadow: 0 8px 18px rgba(255, 255, 255, 0.45);
+}
+
+button:active {
+    top: 2px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) inset;
+}
+
+/* ボタン色 */
+#start-btn {
+    background: #4e91ff;
+    color: #fff;
+}
+
+#start-btn:hover {
+    background: #2f6fe6;
+}
+
+#mic-btn {
+    background: #f4b400;
+    color: white;
+}
+
+#mic-btn:hover {
+    background: #e09e00;
+}
+
+.primary {
+    background: #4e91ff;
+    color: #fff;
+}
+
+.secondary {
+    background: #cccccc;
+    color: #333;
+}
+
+/* 結果バッジ */
+.result-badge {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.result-win {
+    background: #dbe9ff;
+    color: #0062ff;
+}
+
+.result-lose {
+    background: #ffe0e6;
+    color: #ff0033;
+}
+
+.result-draw {
+    background: #eeeeee;
+    color: #555;
+}
+
+/* 認識中アニメーション */
+.listening {
+    background: #ffeecc;
+    padding: 10px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-top: 10px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0% {
+        opacity: 0.3;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.3;
+    }
+}
+
+/* スマホ対応 */
+@media (max-width: 600px) {
+    h1 {
+        font-size: 22px;
+    }
+
+    h2 {
+        font-size: 18px;
+    }
+
+    button {
+        width: 85%;
+    }
+}
+
+/* ======== タイトルアニメーション ======== */
+#title-screen h1 {
+    font-size: 40px;
+    font-weight: bold;
+    color: white;
+    letter-spacing: 2px;
+
+    animation: fadeIn 1.5s ease-out forwards;
+
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.7),
+        0 0 14px rgba(255, 255, 255, 0.4);
+}
+
+@keyframes fadeIn {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ======== タイトル下のカード（ガラス風デザイン） ======== */
+#title-screen .card {
+    background: rgba(255, 255, 255, 0.25);
+    padding: 30px;
+    border-radius: 18px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+
+    animation: cardFadeIn 2.0s ease-out forwards;
+    opacity: 0;
+}
+
+@keyframes cardFadeIn {
+    0% {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ======== スタートボタンに光が走るエフェクト ======== */
+#start-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+#start-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: skewX(-20deg);
+
+    animation: shine 2s infinite;
+}
+
+@keyframes shine {
+    0% {
+        left: -100%;
+    }
+
+    50% {
+        left: 120%;
+    }
+
+    100% {
+        left: 120%;
+    }
+}
+
+/* ===========================
+    光の粒子アニメ
+=========================== */
+.particle {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: floatUp 8s linear infinite;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(100vh) scale(0.4);
+        opacity: 0;
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(-10vh) scale(1);
+        opacity: 0;
+    }
+}
+
+/* カウンター */
+.counter-box {
+    margin-top: 25px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 12px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-size: 18px;
+    line-height: 1.6;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.counter-box span {
+    font-weight: bold;
+    color: #333;
+}
+
+/* 近畿マップ */
+#kinki-map {
+    margin-top: 25px;
+    background: #ffffffaa;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+#kinki-map svg rect {
+    stroke: #666;
+    stroke-width: 2;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#kinki-map svg rect:hover {
+    stroke: #000;
+    transform: scale(1.05);
+}
+
+/* 豆知識ボックス */
+.pref-info-box {
+    margin-top: 25px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+    text-align: left;
+    animation: fadeIn 0.5s ease;
+}
+
+.pref-info-box h3 {
+    font-size: 20px;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.pref-info-box p {
+    font-size: 16px;
+    color: #444;
+}
+
+/* ===========================
+    メモ用モーダル
+=========================== */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 900;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 20px;
+    width: 90%;
+    max-width: 460px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    text-align: left;
+    animation: modalIn 0.25s ease-out;
+}
+
+@keyframes modalIn {
+    0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.memo-mode-label {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.memo-instruction {
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.blue-label {
+    color: #0062ff;
+    font-weight: bold;
+}
+
+.memo-input {
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    padding: 8px;
+    margin-top: 6px;
+    font-size: 14px;
+}
+
+.memo-input:focus {
+    outline: none;
+    border-color: #4e91ff;
+    box-shadow: 0 0 0 2px rgba(78, 145, 255, 0.2);
+}
+
+.memo-list {
+    margin: 0;
+    padding-left: 1.2em;
+}
+
+.memo-list li {
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+
+.memo-result-message {
+    margin-top: 10px;
+    font-size: 14px;
+    min-height: 1.5em;
+}
+
+/* ===========================
+    Congratulations ＋ 紙吹雪
+=========================== */
+#confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 950;
+    display: none;
+}
+
+body.celebrate #confetti-container {
+    display: block;
+}
+
+.confetti-piece {
+    position: absolute;
+    top: -10vh;
+    width: 8px;
+    height: 14px;
+    opacity: 0.9;
+    border-radius: 2px;
+    animation-name: confettiFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes confettiFall {
+    0% {
+        transform: translateY(-10vh) rotateZ(0deg);
+    }
+
+    100% {
+        transform: translateY(110vh) rotateZ(360deg);
+    }
+}
+
+#congrats-banner {
+    position: fixed;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    font-size: 32px;
+    color: #fff;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 960;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+body.celebrate #congrats-banner {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05);
+}

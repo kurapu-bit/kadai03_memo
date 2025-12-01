@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ボイスじゃんけん</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+    <!-- タイトル画面 -->
+    <div id="title-screen" class="screen active">
+        <h1>ボイスじゃんけん（近畿編）</h1>
+
+        <div class="card">
+            <p>声で「グー・チョキ・パー」を言って勝負！<br>負けた県はメモを書いて“青”に戻そう！</p>
+            <button id="start-btn">♪ ゲームをはじめる ♪</button>
+        </div>
+    </div>
+
+    <!-- ゲーム画面 -->
+    <div id="game-screen" class="screen">
+        <div class="card">
+
+            <!-- 手表示 -->
+            <h2>あなたの手：<span id="player-hand">---</span></h2>
+            <h2>相手の手：<span id="enemy-hand">---</span></h2>
+
+            <!-- 認識中表示 -->
+            <div id="listening-status" class="listening" style="display:none;">
+                🎤 聞き取っています…
+            </div>
+
+            <!-- 結果 -->
+            <h2><span id="result">---</span></h2>
+
+            <!-- マイク -->
+            <button id="mic-btn">🎤 音声スタート</button>
+
+            <!-- カウンター -->
+            <div class="counter-box">
+                <p>勝ち：<span id="count-win">0</span></p>
+                <p>負け：<span id="count-lose">0</span></p>
+                <p>あいこ：<span id="count-draw">0</span></p>
+                <p>総プレイ回数：<span id="count-total">0</span></p>
+            </div>
+
+            <!-- 近畿地方 ターゲット -->
+            <h2>ターゲット：<span id="target-pref">---</span></h2>
+
+            <!-- 地図 -->
+            <div id="kinki-map">
+                <svg viewBox="0 0 300 200">
+
+                    <!-- 滋賀県 -->
+                    <rect id="shiga" x="120" y="20" width="60" height="40" fill="#dddddd"></rect>
+                    <text x="150" y="45" font-size="16" text-anchor="middle">滋賀</text>
+
+                    <!-- 京都府 -->
+                    <rect id="kyoto" x="60" y="20" width="60" height="40" fill="#dddddd"></rect>
+                    <text x="90" y="45" font-size="16" text-anchor="middle">京都</text>
+
+                    <!-- 大阪府 -->
+                    <rect id="osaka" x="60" y="70" width="60" height="40" fill="#dddddd"></rect>
+                    <text x="90" y="95" font-size="16" text-anchor="middle">大阪</text>
+
+                    <!-- 兵庫県 -->
+                    <rect id="hyogo" x="0" y="70" width="60" height="40" fill="#dddddd"></rect>
+                    <text x="30" y="95" font-size="16" text-anchor="middle">兵庫</text>
+
+                    <!-- 奈良県 -->
+                    <rect id="nara" x="120" y="70" width="60" height="40" fill="#dddddd"></rect>
+                    <text x="150" y="95" font-size="16" text-anchor="middle">奈良</text>
+
+                    <!-- 和歌山県 -->
+                    <rect id="wakayama" x="60" y="120" width="60" height="40" fill="#dddddd"></rect>
+                    <text x="90" y="145" font-size="16" text-anchor="middle">和歌山</text>
+
+                    <!-- 三重県 -->
+                    <rect id="mie" x="180" y="70" width="60" height="40" fill="#dddddd"></rect>
+                    <text x="210" y="95" font-size="16" text-anchor="middle">三重</text>
+
+                </svg>
+            </div>
+
+            <!-- 豆知識 -->
+            <div id="pref-info" class="pref-info-box" style="display:none; margin-top:20px;">
+                <h3 id="info-title">---</h3>
+                <p id="info-text">---</p>
+            </div>
+
+        </div> <!-- card end -->
+    </div> <!-- game-screen end -->
+
+    <!-- メモ用モーダル -->
+    <div id="memo-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="memo-title">---</h2>
+            <p id="memo-mode-label" class="memo-mode-label"></p>
+
+            <!-- 編集モード -->
+            <div id="memo-edit-area">
+                <p class="memo-instruction">
+                    その都道府県について知っていることを <strong>3つ</strong> 書いてみよう！<br>
+                    2つ以上がキーワードと合えば、その県は <span class="blue-label">青</span> に戻るよ。
+                </p>
+                <textarea id="memo-1" class="memo-input" rows="2" placeholder="メモ１"></textarea>
+                <textarea id="memo-2" class="memo-input" rows="2" placeholder="メモ２"></textarea>
+                <textarea id="memo-3" class="memo-input" rows="2" placeholder="メモ３"></textarea>
+
+                <button id="memo-save-btn" class="primary">メモを保存してチェック</button>
+            </div>
+
+            <!-- 閲覧モード -->
+            <div id="memo-view-area">
+                <p class="memo-instruction">
+                    この県について書いたメモです。
+                </p>
+                <ul id="memo-list" class="memo-list"></ul>
+            </div>
+
+            <p id="memo-result-message" class="memo-result-message"></p>
+
+            <button id="memo-close-btn" class="secondary">とじる</button>
+        </div>
+    </div>
+
+    <!-- Congratulations ＋ 紙吹雪 -->
+    <div id="confetti-container"></div>
+    <div id="congrats-banner">Congratulations!! 近畿地方をぜんぶ青にできたよ！</div>
+
+    <button id="reset-btn" style="
+    position: fixed;
+    top: 65%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 14px 28px;
+    font-size: 22px;
+    background: #fff;
+    color: #333;
+    border-radius: 12px;
+    border: none;
+    display: none;
+    z-index: 970;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+">
+        もう一度遊ぶ
+    </button>
+
+
+    <!-- 光の粒 -->
+    <div class="particle" style="left:15%; animation-delay:1.2s; animation-duration:11s;"></div>
+    <div class="particle" style="left:25%; animation-delay:3.1s; animation-duration:15s;"></div>
+    <div class="particle" style="left:45%; animation-delay:0.8s; animation-duration:10s;"></div>
+    <div class="particle" style="left:60%; animation-delay:2.3s; animation-duration:13s;"></div>
+    <div class="particle" style="left:80%; animation-delay:1.8s; animation-duration:9s;"></div>
+
+    <script src="./script.js"></script>
+</body>
+
+</html>
